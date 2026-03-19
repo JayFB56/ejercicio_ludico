@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Controlador de Carro L298N</title>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <div class="main-container">
+        <header>
+            <h1>🚗 Simulador L298N - Controlador de Carro</h1>
+            <p>¡Controla tu carro con el controlador de motores L298N!</p>
+        </header>
+
+        <div class="content-wrapper">
+            <section class="left-panel">
+                <div class="power-section">
+                    <h3>POTENCIA</h3>
+                    <div class="power-control">
+                        <label>VCC</label>
+                        <button class="power-toggle" data-state="off">APAGADO</button>
+                    </div>
+                </div>
+
+                <div class="motor-section">
+                    <h3>MOTOR A (Rueda Izq)</h3>
+                    <div class="input-group">
+                        <label>IN1</label>
+                        <button class="pin-toggle" data-pin="IN1" data-value="0">0</button>
+                    </div>
+                    <div class="input-group">
+                        <label>IN2</label>
+                        <button class="pin-toggle" data-pin="IN2" data-value="0">0</button>
+                    </div>
+                    <div class="enable-group">
+                        <label>ENA (Activar)</label>
+                        <button class="enable-toggle" data-motor="A" data-state="off">APAGADO</button>
+                    </div>
+                    <div class="slider-group">
+                        <label>Velocidad PWM (%)</label>
+                        <input type="range" class="speed-slider" data-motor="A" min="0" max="100" value="0">
+                        <span class="speed-value" data-motor="A">0%</span>
+                    </div>
+                </div>
+
+                <div class="motor-section">
+                    <h3>MOTOR B (Rueda Der)</h3>
+                    <div class="input-group">
+                        <label>IN3</label>
+                        <button class="pin-toggle" data-pin="IN3" data-value="0">0</button>
+                    </div>
+                    <div class="input-group">
+                        <label>IN4</label>
+                        <button class="pin-toggle" data-pin="IN4" data-value="0">0</button>
+                    </div>
+                    <div class="enable-group">
+                        <label>ENB (Activar)</label>
+                        <button class="enable-toggle" data-motor="B" data-state="off">APAGADO</button>
+                    </div>
+                    <div class="slider-group">
+                        <label>Velocidad PWM (%)</label>
+                        <input type="range" class="speed-slider" data-motor="B" min="0" max="100" value="0">
+                        <span class="speed-value" data-motor="B">0%</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="center-panel">
+                <div class="car-canvas">
+                    <svg viewBox="0 0 800 600" class="car-scene">
+                        <defs>
+                            <linearGradient id="roadGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#444444;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#333333;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#222222;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="carGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#EE5A52;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+
+                        <rect width="800" height="600" fill="#87CEEB"/>
+                        <rect y="450" width="800" height="150" fill="url(#roadGradient)"/>
+
+                        <g class="road-markings">
+                            <line x1="50" y1="500" x2="750" y2="500" stroke="#FFFF00" stroke-width="3" stroke-dasharray="20,20"/>
+                            <line x1="50" y1="525" x2="750" y2="525" stroke="#888888" stroke-width="2"/>
+                        </g>
+
+                        <g class="car-group" transform="translate(400, 380)">
+                            <g class="car-body">
+                                <rect x="-80" y="-40" width="160" height="60" rx="15" fill="url(#carGrad)" stroke="#CC0000" stroke-width="2"/>
+                                <rect x="-70" y="-25" width="50" height="25" rx="5" fill="#87CEEB" stroke="#333" stroke-width="1"/>
+                                <rect x="20" y="-25" width="50" height="25" rx="5" fill="#87CEEB" stroke="#333" stroke-width="1"/>
+                                <circle cx="-45" cy="20" r="8" fill="#FFD700" r="5"/>
+                                <circle cx="45" cy="20" r="8" fill="#FFD700" r="5"/>
+                            </g>
+
+                            <g class="wheel wheel-left" transform="translate(-60, 35)">
+                                <circle cx="0" cy="0" r="25" fill="#222" stroke="#666" stroke-width="2"/>
+                                <circle cx="0" cy="0" r="20" fill="#444"/>
+                                <g class="tire-pattern">
+                                    <line x1="-15" y1="0" x2="15" y2="0" stroke="#888" stroke-width="1"/>
+                                    <line x1="-10" y1="-13" x2="10" y2="13" stroke="#888" stroke-width="1"/>
+                                    <line x1="-10" y1="13" x2="10" y2="-13" stroke="#888" stroke-width="1"/>
+                                    <line x1="0" y1="-15" x2="0" y2="15" stroke="#888" stroke-width="1"/>
+                                </g>
+                                <circle cx="0" cy="0" r="5" fill="#FFD700" stroke="#FFA500" stroke-width="1"/>
+                            </g>
+
+                            <g class="wheel wheel-right" transform="translate(60, 35)">
+                                <circle cx="0" cy="0" r="25" fill="#222" stroke="#666" stroke-width="2"/>
+                                <circle cx="0" cy="0" r="20" fill="#444"/>
+                                <g class="tire-pattern">
+                                    <line x1="-15" y1="0" x2="15" y2="0" stroke="#888" stroke-width="1"/>
+                                    <line x1="-10" y1="-13" x2="10" y2="13" stroke="#888" stroke-width="1"/>
+                                    <line x1="-10" y1="13" x2="10" y2="-13" stroke="#888" stroke-width="1"/>
+                                    <line x1="0" y1="-15" x2="0" y2="15" stroke="#888" stroke-width="1"/>
+                                </g>
+                                <circle cx="0" cy="0" r="5" fill="#FFD700" stroke="#FFA500" stroke-width="1"/>
+                            </g>
+
+                            <g class="dust-particles">
+                                <circle class="dust" cx="0" cy="0" r="2" fill="#999" opacity="0" cx-offset="-80" cy-offset="50"/>
+                                <circle class="dust" cx="0" cy="0" r="2" fill="#999" opacity="0" cx-offset="80" cy-offset="50"/>
+                            </g>
+                        </g>
+
+                        <g class="status-display">
+                            <text x="50" y="50" class="status-text" font-size="16" fill="#333">
+                        <tspan x="50" dy="0">IZQUIERDA:</tspan>
+                        <tspan x="50" dy="25" class="left-status">Detenido</tspan>
+                            </text>
+                            <text x="700" y="50" class="status-text" font-size="16" fill="#333" text-anchor="end">
+                        <tspan x="700" dy="0">DERECHA:</tspan>
+                        <tspan x="700" dy="25" class="right-status">Detenido</tspan>
+                            </text>
+                            <text x="400" y="580" class="car-state car-state-inactive" font-size="18" font-weight="bold" text-anchor="middle">
+                                Estado del Carro: INACTIVO
+                            </text>
+                        </g>
+                    </svg>
+                </div>
+
+                <button class="drive-btn">SIMULAR</button>
+            </section>
+
+            <section class="right-panel">
+                <div class="output-section">
+                    <h3>PINES DE SALIDA</h3>
+                    <div class="output-display">
+                        <div class="output-pin">
+                            <span class="pin-label">OUT1</span>
+                            <div class="pin-led" data-pin="OUT1"></div>
+                        </div>
+                        <div class="output-pin">
+                            <span class="pin-label">OUT2</span>
+                            <div class="pin-led" data-pin="OUT2"></div>
+                        </div>
+                        <div class="output-pin">
+                            <span class="pin-label">OUT3</span>
+                            <div class="pin-led" data-pin="OUT3"></div>
+                        </div>
+                        <div class="output-pin">
+                            <span class="pin-label">OUT4</span>
+                            <div class="pin-led" data-pin="OUT4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="polarity-section">
+                    <h3>POLARIDAD DEL MOTOR</h3>
+                    <div class="motor-polarity">
+                        <div class="polarity-display">
+                            <span class="motor-label">Motor A</span>
+                            <div class="polarity-indicators">
+                                <span class="polarity" data-motor="A">+ | -</span>
+                            </div>
+                        </div>
+                        <div class="polarity-display">
+                            <span class="motor-label">Motor B</span>
+                            <div class="polarity-indicators">
+                                <span class="polarity" data-motor="B">+ | -</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>INFO DE ESTADO</h3>
+                    <div class="info-display">
+                        <div class="info-item">
+                            <span class="info-label">Potencia:</span>
+                            <span class="info-value" data-info="power">APAGADO</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Velocidad Izq:</span>
+                            <span class="info-value" data-info="speedA">0%</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Velocidad Der:</span>
+                            <span class="info-value" data-info="speedB">0%</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Activar Izq:</span>
+                            <span class="info-value" data-info="enableA">APAGADO</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Activar Der:</span>
+                            <span class="info-value" data-info="enableB">APAGADO</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="reset-btn">REINICIAR</button>
+            </section>
+        </div>
+    </div>
+
+    <script src="scripts/app.js"></script>
+</body>
+</html>
